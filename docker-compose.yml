@@ -1,0 +1,12 @@
+services:
+  kuberlogviewer:
+    build: .
+    image: kuberlogviewer:latest
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - KUBECONFIG=/root/.kube/config
+    volumes:
+      - "${HOME}/.kube:/root/.kube:ro"
+    restart: unless-stopped

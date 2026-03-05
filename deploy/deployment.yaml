@@ -1,0 +1,89 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kuberlogviewer
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kuberlogviewer
+  namespace: kuberlogviewer
+  labels:
+    app: kuberlogviewer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kuberlogviewer
+  template:
+    metadata:
+      labels:
+        app: kuberlogviewer
+    spec:
+      serviceAccountName: kuberlogviewer
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534        # nobody
+      containers:
+        - name: kuberlogviewer
+          image: kuberlogviewer:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: PORT
+              value: "8080"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 10
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kuberlogviewer
+  namespace: kuberlogviewer
+spec:
+  selector:
+    app: kuberlogviewer
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+  type: ClusterIP
+
+---
+# Optional: expose via NodePort for quick access
+# Change type to NodePort and uncomment nodePort
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: kuberlogviewer-nodeport
+#   namespace: kuberlogviewer
+# spec:
+#   selector:
+#     app: kuberlogviewer
+#   ports:
+#     - port: 80
+#       targetPort: 8080
+#       nodePort: 30080
+#   type: NodePort

@@ -1,0 +1,4 @@
+kuberlogviewer
+*.exe
+go.sum
+.claude/
